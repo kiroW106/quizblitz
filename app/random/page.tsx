@@ -5,8 +5,6 @@ import { useEffect, useRef, useState } from "react";
 type OfflineQ = { question: string; options: [string, string, string, string]; correct: 0 | 1 | 2 | 3 };
 type Phase = "read" | "answer" | "reveal" | "done";
 
-const READ_SECONDS = 10; // change to 90 after testing
-const ANSWER_SECONDS = 80;
 
 function scoreFromTime(timeTaken: number): number {
   if (timeTaken <= 15) return 300;
@@ -54,58 +52,31 @@ export default function RandomPage() {
   const [deck, setDeck] = useState<OfflineQ[]>(ALL_QUESTIONS);
 useEffect(() => { setDeck(shuffle(ALL_QUESTIONS)); }, []);
   const [index, setIndex] = useState(0);
-  const [phase, setPhase] = useState<Phase>("read");
-  const [timeLeft, setTimeLeft] = useState(READ_SECONDS);
+  const [phase, setPhase] = useState<Phase>("answer");
+  const [timeLeft, setTimeLeft] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [lastPoints, setLastPoints] = useState<number | null>(null);
   const answerStartRef = useRef<number>(0);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  function stopTimer() {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-  }
-
-  function startTimer(seconds: number) {
-    stopTimer();
-    setTimeLeft(seconds);
-    timerRef.current = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timerRef.current!);
-          timerRef.current = null;
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-  }
+  // Stopwatch: runs until an answer is chosen, then the next question follows.
+  useEffect(() => {
+    if (phase !== "answer") return;
+    answerStartRef.current = Date.now();
+    setTimeLeft(0);
+    const t = setInterval(() => setTimeLeft((v) => v + 1), 1000);
+    return () => clearInterval(t);
+  }, [phase, index]);
 
   useEffect(() => {
-    startTimer(READ_SECONDS);
-    return () => stopTimer();
-  }, []);
-
-  useEffect(() => {
-    if (timeLeft > 0) return;
-    if (phase === "read") {
-      setPhase("answer");
-      answerStartRef.current = Date.now();
-      startTimer(ANSWER_SECONDS);
-    } else if (phase === "answer") {
-      setLastPoints(0);
-      setPhase("reveal");
-      stopTimer();
-    }
-  }, [timeLeft, phase]);
+    if (phase !== "reveal") return;
+    const t = setTimeout(nextQuestion, 1800);
+    return () => clearTimeout(t);
+  }, [phase]);
 
   function pick(i: number) {
     if (phase !== "answer") return;
     if (picked !== null) return;
-    stopTimer();
     setPicked(i);
     const timeTaken = Math.round((Date.now() - answerStartRef.current) / 1000);
     const isCorrect = i === deck[index].correct;
@@ -124,14 +95,10 @@ useEffect(() => { setDeck(shuffle(ALL_QUESTIONS)); }, []);
     setIndex(next);
     setPicked(null);
     setLastPoints(null);
-    setPhase("read");
-    startTimer(READ_SECONDS);
+    setPhase("answer");
   }
 
   const q = deck[index];
-  const totalSecs = phase === "read" ? READ_SECONDS : ANSWER_SECONDS;
-  const ringPct = timeLeft / totalSecs;
-  const circumference = 2 * Math.PI * 46;
 
   if (phase === "done") {
     const maxScore = deck.length * 300;
@@ -182,7 +149,7 @@ useEffect(() => { setDeck(shuffle(ALL_QUESTIONS)); }, []);
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "16px" }}>
             <div style={{ flex: 1 }}>
               <div style={{ color: "rgba(255,255,255,0.4)", fontSize: "11px", fontWeight: 800, letterSpacing: "3px", textTransform: "uppercase" }}>
-                {phase === "read" ? "📖 Read Phase" : phase === "answer" ? "⚡ Answer Phase" : "✅ Reveal"}
+                {phase === "answer" ? "⚡ Answer Phase" : "✅ Reveal"}
               </div>
               <div style={{ color: "white", fontSize: "22px", fontWeight: 900, marginTop: "10px", lineHeight: 1.4 }}>
                 {q.question}
@@ -192,35 +159,10 @@ useEffect(() => { setDeck(shuffle(ALL_QUESTIONS)); }, []);
               </div>
             </div>
 
-            <div style={{ position: "relative", width: "80px", height: "80px", flexShrink: 0 }}>
-              <svg width="80" height="80" viewBox="0 0 120 120">
-                <circle cx="60" cy="60" r="46" stroke="rgba(255,255,255,0.1)" strokeWidth="10" fill="none" />
-                <circle
-                  cx="60" cy="60" r="46"
-                  stroke={phase === "read" ? "#f59e0b" : timeLeft <= 10 ? "#ef4444" : "#06b6d4"}
-                  strokeWidth="10" fill="none" strokeLinecap="round"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={circumference * (1 - ringPct)}
-                  transform="rotate(-90 60 60)"
-                  style={{ transition: "stroke-dashoffset 0.9s linear, stroke 0.3s" }}
-                />
-              </svg>
-              <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-                <div style={{ color: timeLeft <= 10 && phase === "answer" ? "#ef4444" : "white", fontSize: "20px", fontWeight: 900, lineHeight: 1 }}>{timeLeft}</div>
-                <div style={{ color: "rgba(255,255,255,0.35)", fontSize: "9px", fontWeight: 800, letterSpacing: "1px" }}>SEC</div>
-              </div>
-            </div>
+            <div style={{ color: "white", fontSize: "22px", fontWeight: 900 }}>⏱ {timeLeft}s</div>
           </div>
 
-          {phase === "read" && (
-            <div style={{ marginTop: "20px", background: "rgba(245,158,11,0.08)", border: "1px solid rgba(245,158,11,0.2)", borderRadius: "14px", padding: "16px" }}>
-              <div style={{ color: "rgba(255,255,255,0.55)", fontSize: "14px", fontWeight: 700 }}>
-                📖 Read carefully. Options appear in {timeLeft}s...
-              </div>
-            </div>
-          )}
-
-          {phase !== "read" && (
+          {(
             <div style={{ marginTop: "20px", display: "grid", gap: "10px" }}>
               {q.options.map((opt, i) => {
                 const isCorrect = phase === "reveal" && q.correct === i;
@@ -260,9 +202,7 @@ useEffect(() => { setDeck(shuffle(ALL_QUESTIONS)); }, []);
               <div style={{ background: lastPoints ? "rgba(16,185,129,0.1)" : "rgba(239,68,68,0.1)", border: `1px solid ${lastPoints ? "rgba(16,185,129,0.3)" : "rgba(239,68,68,0.3)"}`, borderRadius: "12px", padding: "10px 18px", color: "white", fontSize: "15px", fontWeight: 800 }}>
                 {picked === null ? "⏰ No answer — 0 pts" : lastPoints ? `🎉 +${lastPoints} pts!` : "❌ Wrong — 0 pts"}
               </div>
-              <button onClick={nextQuestion} style={{ background: "linear-gradient(135deg,#7c3aed,#a855f7)", color: "white", border: "none", borderRadius: "14px", padding: "12px 24px", fontSize: "15px", fontWeight: 800, cursor: "pointer", fontFamily: "Nunito, sans-serif" }}>
-                {index + 1 >= deck.length ? "🏁 See Results" : "Next →"}
-              </button>
+
             </div>
           )}
         </div>

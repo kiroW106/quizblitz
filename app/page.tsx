@@ -18,7 +18,9 @@ export default function Home() {
               <Chip>Live Multiplayer</Chip>
             </div>
 
-            <div className="mt-10 grid gap-4 md:grid-cols-3">
+            <div className="mt-10"><ButtonLink href="/games" tone="purple" className="h-14 w-full">🎮 More Games</ButtonLink></div>
+
+            <div className="mt-4 grid gap-4 md:grid-cols-3">
               <ButtonLink href="/random" tone="purple" className="h-14">
                 Play Random
               </ButtonLink>
