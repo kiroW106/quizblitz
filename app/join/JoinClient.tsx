@@ -34,7 +34,7 @@ export default function JoinClient() {
     setError(null);
     
     if (code.length !== 6) {
-      setError("Enter a 6-digit code.");
+      setError("Enter a 6-character code.");
       return;
     }
     if (name.trim().length < 2) {
@@ -89,7 +89,7 @@ export default function JoinClient() {
                 Join the live lobby
               </div>
               {mode === "random" ? (
-                <div className="mt-2 text-sm font-semibold text-white/55">Tip: ask your host for the 6-digit code.</div>
+                <div className="mt-2 text-sm font-semibold text-white/55">Tip: ask your host for the 6-character code.</div>
               ) : null}
             </div>
 
@@ -119,7 +119,7 @@ export default function JoinClient() {
                         if (e.key === "ArrowRight" && i < 5) inputsRef.current[i + 1]?.focus();
                       }}
                       onPaste={(e) => {
-                        const text = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+                        const text = e.clipboardData.getData("text").replace(/[^a-z0-9]/gi, "").toUpperCase().slice(0, 6);
                         if (!text) return;
                         const next = ["", "", "", "", "", ""];
                         text.split("").forEach((ch, idx) => {
@@ -131,7 +131,7 @@ export default function JoinClient() {
                       }}
                       className="qb-focus h-14 w-full rounded-2xl bg-white/5 text-center text-2xl font-extrabold text-white ring-1 ring-white/12 placeholder:text-white/30"
                       placeholder="•"
-                      aria-label={`Digit ${i + 1}`}
+                      aria-label={`Code character ${i + 1}`}
                     />
                   ))}
                 </div>

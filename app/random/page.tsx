@@ -163,7 +163,7 @@ useEffect(() => { setDeck(shuffle(ALL_QUESTIONS)); }, []);
       <div style={{ maxWidth: "820px", margin: "0 auto 20px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "10px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           <div style={{ background: "linear-gradient(145deg,#fbbf24,#f59e0b)", borderRadius: "10px", width: "36px", height: "36px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "20px" }}>⚡</div>
-          <span style={{ fontSize: "22px", fontWeight: 900, color: "white" }}>Quiz<span style={{ color: "#f59e0b" }}>Blitz</span></span>
+          <span style={{ fontSize: "22px", fontWeight: 900, color: "white" }}>EduPlay <span style={{ color: "#f59e0b" }}>360</span></span>
         </div>
         <div style={{ display: "flex", gap: "10px" }}>
           <div style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "12px", padding: "8px 16px", color: "rgba(255,255,255,0.6)", fontSize: "13px", fontWeight: 800 }}>🎲 Random</div>

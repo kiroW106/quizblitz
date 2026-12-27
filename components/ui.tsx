@@ -38,8 +38,8 @@ export function Logo({ size = "lg" }: { size?: "sm" | "lg" }) {
     <div className={`flex items-center gap-3 ${size === "lg" ? "text-4xl md:text-5xl" : "text-2xl"}`}>
       <span className="select-none text-qb-amber drop-shadow-[0_8px_20px_rgba(245,158,11,0.22)]">⚡</span>
       <div className="font-logo tracking-wide">
-        <span className="text-white">Quiz</span>
-        <span className="text-qb-amber">Blitz</span>
+        <span className="text-white">EduPlay </span>
+        <span className="text-qb-amber">360</span>
       </div>
     </div>
   );

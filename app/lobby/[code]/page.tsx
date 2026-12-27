@@ -188,7 +188,7 @@ export default function LobbyPage() {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "28px", flexWrap: "wrap", gap: "12px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <div style={{ background: "linear-gradient(145deg,#fbbf24,#f59e0b)", borderRadius: "10px", width: "36px", height: "36px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "20px", boxShadow: "0 0 16px rgba(251,191,36,0.35)" }}>⚡</div>
-            <span style={{ fontSize: "22px", fontWeight: 900, color: "white" }}>Quiz<span style={{ color: "#f59e0b" }}>Blitz</span></span>
+            <span style={{ fontSize: "22px", fontWeight: 900, color: "white" }}>EduPlay <span style={{ color: "#f59e0b" }}>360</span></span>
           </div>
           <div style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "12px", padding: "8px 16px", color: "rgba(255,255,255,0.5)", fontSize: "13px", fontWeight: 800 }}>
             {isHost ? "👑 Host" : "👤 Player"} · {quiz?.title ?? "Loading..."}

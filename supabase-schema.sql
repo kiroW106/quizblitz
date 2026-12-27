@@ -1,4 +1,4 @@
--- QuizBlitz schema (run in Supabase SQL editor)
+-- EduPlay 360 schema (run in Supabase SQL editor)
 
 create table if not exists public.quizzes (
   id uuid primary key default gen_random_uuid(),
